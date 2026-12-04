@@ -41,21 +41,25 @@ class DisplayResultStreamlit:
                     with st.chat_message("assistant"):
                         st.write(message.content)
 
-
-
         elif usecase == "AI News":
             frequency = self.user_message
             with st.spinner("Fetching and summarizing news... ⏳"):
-                result = graph.invoke({"messages": frequency})
-                try:
-                    # Read the markdown file
-                    AI_NEWS_PATH = f"./AINews/{frequency.lower()}_summary.md"
-                    with open(AI_NEWS_PATH, "r") as file:
-                        markdown_content = file.read()
+                graph.invoke({"messages": frequency})
 
-                    # Display the markdown content in Streamlit
-                    st.markdown(markdown_content, unsafe_allow_html=True)
-                except FileNotFoundError:
-                    st.error(f"News Not Generated or File not found: {AI_NEWS_PATH}")
-                except Exception as e:
-                    st.error(f"An error occurred: {str(e)}")
+            AI_NEWS_PATH = f"./AINews/{frequency.lower()}_summary.md"
+            try:
+                with open(AI_NEWS_PATH, "r", encoding="utf-8") as file:
+                    markdown_content = file.read()
+            except FileNotFoundError:
+                st.error(f"News Not Generated or File not found: {AI_NEWS_PATH}")
+                return
+            except Exception as e:
+                st.error(f"An error occurred: {str(e)}")
+                return
+
+            # Everything after the "# ... AI News Summary" heading line is the body.
+            body = "\n".join(markdown_content.splitlines()[2:]).strip()
+            if not body:
+                st.warning("The summary file has a heading but no content. Check the terminal output for details.")
+
+            st.markdown(markdown_content)
